@@ -132,7 +132,7 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 %doc doc/html
 
 %changelog
-* Sat Jan 05 2018 Pablo Greco <pablo@fliagreco.com.ar> - 0.26-3.0.1
+* Sat Jan 05 2019 Pablo Greco <pablo@fliagreco.com.ar> - 0.26-3.0.1
 - Fix https://bugs.centos.org/view.php?id=14882 http://dev.exiv2.org/issues/1305
 
 * Fri Feb 23 2018 Jan Grulich <jgrulich@redhat.com> - 0.26-3
