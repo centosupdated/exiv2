@@ -2,7 +2,7 @@
 Summary: Exif and Iptc metadata manipulation library
 Name:    exiv2
 Version: 0.26
-Release: 3%{?dist}
+Release: 3%{?dist}.0.1
 
 License: GPLv2+
 URL:     http://www.exiv2.org/
@@ -17,6 +17,9 @@ Patch12: exiv2-CVE-2017-5772.patch
 
 ## upstreamable patches
 Patch100: exiv2-doxygen.patch
+
+##FastTrack
+Patch10001: exiv2-fix-1305.patch
 
 BuildRequires: expat-devel
 BuildRequires: gettext
@@ -129,6 +132,9 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 %doc doc/html
 
 %changelog
+* Sat Jan 05 2018 Pablo Greco <pablo@fliagreco.com.ar> - 0.26-3.0.1
+- Fix https://bugs.centos.org/view.php?id=14882 http://dev.exiv2.org/issues/1305
+
 * Fri Feb 23 2018 Jan Grulich <jgrulich@redhat.com> - 0.26-3
 - Fix uncontrolled recursion in image.cpp:Exiv2::Image::printIFDStructure() which can allow a
   remote attacker to cause a denial of service via a crafted tif file
