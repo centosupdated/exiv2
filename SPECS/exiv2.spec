@@ -1,41 +1,17 @@
 
 Summary: Exif and Iptc metadata manipulation library
 Name:    exiv2
-Version: 0.26
-Release: 10%{?dist}
+Version: 0.27.2
+Release: 5%{?dist}
 
 License: GPLv2+
 URL:     http://www.exiv2.org/
 Source0: https://github.com/Exiv2/%{name}/archive/exiv2-%{version}.tar.gz
 
-Patch0:  exiv2-simplify-compiler-info-in-cmake.patch
-Patch1:  exiv2-fix-documentation-build.patch
-
 ## upstream patches (lookaside cache)
-Patch6:  0006-1296-Fix-submitted.patch
-
-# Security fixes
-Patch10: exiv2-CVE-2017-17723-1.patch
-Patch11: exiv2-CVE-2017-17723-2.patch
-Patch12: exiv2-wrong-brackets.patch
-Patch13: exiv2-CVE-2017-11683.patch
-Patch14: exiv2-CVE-2017-14860.patch
-Patch15: exiv2-CVE-2017-14864-CVE-2017-14862-CVE-2017-14859.patch
-Patch16: exiv2-CVE-2017-17725.patch
-Patch17: exiv2-CVE-2017-17669.patch
-Patch18: exiv2-additional-security-fixes.patch
-Patch19: exiv2-CVE-2018-10958.patch
-Patch20: exiv2-CVE-2018-10998.patch
-Patch21: exiv2-CVE-2018-11531.patch
-Patch22: exiv2-CVE-2018-12264-CVE-2018-12265.patch
-Patch23: exiv2-CVE-2018-14046.patch
-Patch24: exiv2-CVE-2018-5772.patch
-Patch25: exiv2-CVE-2018-8976.patch
-Patch26: exiv2-CVE-2018-8977.patch
-Patch27: exiv2-CVE-2018-16336.patch
+Patch0:  exiv2-CVE-2019-20421.patch
 
 ## upstreamable patches
-Patch100: exiv2-doxygen.patch
 
 BuildRequires: cmake
 BuildRequires: expat-devel
@@ -92,19 +68,14 @@ BuildArch: noarch
 
 
 %build
-# exiv2: embedded copy of exempi should be compiled with BanAllEntityUsage
-# https://bugzilla.redhat.com/show_bug.cgi?id=888769
-export CPPFLAGS="-DBanAllEntityUsage=1"
+%{cmake} . \
+  -DCMAKE_INSTALL_DOCDIR="%{_pkgdocdir}" \
+  -DEXIV2_BUILD_DOC:BOOL=ON \
+  -DEXIV2_ENABLE_NLS:BOOL=ON \
+  -DEXIV2_BUILD_SAMPLES:BOOL=OFF
 
-%{cmake} \
-  -DEXIV2_ENABLE_BUILD_PO:BOOL=ON \
-  -DEXIV2_ENABLE_BUILD_SAMPLES:BOOL=OFF \
-  -DEXIV2_ENABLE_LIBXMP:BOOL=ON .
-  # FIXME: build this because it adds Threads library and it doesn't build without
-  #        it from some reason
-
-make %{?_smp_mflags}
-make doc -k ||:
+%make_build
+%make_build doc
 
 %install
 make install/fast DESTDIR=%{buildroot}
@@ -113,12 +84,12 @@ make install/fast DESTDIR=%{buildroot}
 
 ## unpackaged files
 rm -fv %{buildroot}%{_libdir}/libexiv2.la
-rm -fv %{buildroot}%{_libdir}/libxmp.a
-rm -fv %{buildroot}%{_libdir}/pkgconfig//exiv2.lsm
+#rm -fv %{buildroot}%{_libdir}/pkgconfig/exiv2.lsm
 
 %check
-export PKG_CONFIG_PATH=%{buildroot}%{_libdir}/pkgconfig
-test "$(pkg-config --modversion exiv2)" = "%{version}"
+export PKG_CONFIG_PATH="%{buildroot}%{_libdir}/pkgconfig${PKG_CONFIG_PATH:+:}${PKG_CONFIG_PATH}"
+test "$(pkg-config --modversion exiv2)" = "0.27.2"
+test "$(pkg-config --variable=libdir exiv2)" = "%{_libdir}"
 test -x %{buildroot}%{_libdir}/libexiv2.so
 
 
@@ -126,25 +97,49 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 %license COPYING
 %doc doc/ChangeLog
 # README is mostly installation instructions
-#doc README
+#doc README.md
 %{_bindir}/exiv2
 %{_mandir}/man1/exiv2*.1*
 
 %ldconfig_scriptlets libs
 
 %files libs
-%{_libdir}/libexiv2.so.26*
+%{_libdir}/libexiv2.so.27*
+%{_libdir}/libexiv2.so.0.27.2
 
 %files devel
 %{_includedir}/exiv2/
 %{_libdir}/libexiv2.so
 %{_libdir}/pkgconfig/exiv2.pc
+%{_libdir}/cmake/exiv2/
+%{_libdir}/libexiv2-xmp.a
 
 %files doc
-%{_datadir}/doc/html/
+%{_pkgdocdir}/
+
 
 
 %changelog
+* Wed Mar 04 2020 Jan Grulich <jgrulich@redhat.com> - 0.27.2-5
+- Fix failing test
+  Resolves: bz#1800472
+
+* Wed Mar 04 2020 Jan Grulich <jgrulich@redhat.com> - 0.27.2-4
+- Drop test for the previous CVE as we test it manually and we don't have POC available
+  Resolves: bz#1800472
+
+* Wed Feb 26 2020 Jan Grulich <jgrulich@redhat.com> - 0.27.2-3
+- Fix infinite loop and hang in Jp2Image::readMetadata()
+  Resolves: bz#1800472
+
+* Tue Oct 29 2019 Jan Grulich <jgrulich@redhat.com> - 0.27.2-2
+  Rebuild
+  Resolves: bz#1651917
+
+* Fri Sep 20 2019 Jan Grulich <jgrulich@redhat.com> - 0.27.2-1
+- Update to 0.27.2
+  Resolves: bz#1651917
+
 * Tue Sep 11 2018 Jan Grulich <jgrulich@redhat.com> - 0.26-10
 - Security fix for CVE-2018-16336
 
