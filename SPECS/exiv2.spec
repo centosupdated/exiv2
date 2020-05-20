@@ -2,7 +2,7 @@
 Summary: Exif and Iptc metadata manipulation library
 Name:    exiv2
 Version: 0.27.0
-Release: 2%{?dist}
+Release: 3%{?dist}
 
 License: GPLv2+
 URL:     http://www.exiv2.org/
@@ -19,6 +19,8 @@ Patch67: 0067-cmake-Use-correct-installation-dir-for-cmake-config-.patch
 Patch68: 0068-xmpsdk-Build-with-DBanAllEntityUsage-1.patch
 Patch69: 0069-xmpsdk-Fix-compile-warnings-in-ExpatAdapter.cpp.patch
 Patch79: 0079-Fixes-in-.pc-file-for-being-compatible-with-more-dis.patch
+
+Patch100: exiv2-validation-of-size-and-offset-to-avoid-crash.patch
 
 %if 0%{?rhel} == 7
 BuildRequires: llvm-toolset-7-cmake
@@ -131,6 +133,10 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 
 
 %changelog
+* Tue Feb 18 2020 Jan Grulich <jgrulich@redhat.com> - 0.27.0-3
+- Validate relationship of the total size to the offset to avoid crash
+  Resolves: bz#1775695
+
 * Mon Feb 04 2019 Jan Grulich <jgrulich@redhat.com> - 0.27.0-2
 - Minor improvements
   Resolves: bz#1652637
