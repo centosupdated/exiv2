@@ -2,14 +2,14 @@
 Summary: Exif and Iptc metadata manipulation library
 Name:    exiv2
 Version: 0.27.2
-Release: 2%{?dist}
+Release: 5%{?dist}
 
 License: GPLv2+
 URL:     http://www.exiv2.org/
 Source0: https://github.com/Exiv2/%{name}/archive/exiv2-%{version}.tar.gz
 
 ## upstream patches (lookaside cache)
-
+Patch0:  exiv2-CVE-2019-20421.patch
 
 ## upstreamable patches
 
@@ -120,6 +120,18 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 
 
 %changelog
+* Wed Mar 04 2020 Jan Grulich <jgrulich@redhat.com> - 0.27.2-5
+- Fix failing test
+  Resolves: bz#1800472
+
+* Wed Mar 04 2020 Jan Grulich <jgrulich@redhat.com> - 0.27.2-4
+- Drop test for the previous CVE as we test it manually and we don't have POC available
+  Resolves: bz#1800472
+
+* Wed Feb 26 2020 Jan Grulich <jgrulich@redhat.com> - 0.27.2-3
+- Fix infinite loop and hang in Jp2Image::readMetadata()
+  Resolves: bz#1800472
+
 * Tue Oct 29 2019 Jan Grulich <jgrulich@redhat.com> - 0.27.2-2
   Rebuild
   Resolves: bz#1651917
