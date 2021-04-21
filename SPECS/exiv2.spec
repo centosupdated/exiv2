@@ -2,13 +2,16 @@
 Summary: Exif and Iptc metadata manipulation library
 Name:    exiv2
 Version: 0.27.3
-Release: 2%{?dist}
+Release: 3%{?dist}
 
 License: GPLv2+
 URL:     http://www.exiv2.org/
 Source0: https://github.com/Exiv2/%{name}/archive/exiv2-%{version}.tar.gz
 
 ## upstream patches (lookaside cache)
+
+# Security fixes
+Patch50: exiv2-CVE-2021-3482.patch
 
 ## upstreamable patches
 # don't unconditionally use -fcf-protection flag, not supported on all archs
@@ -123,6 +126,10 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 
 
 %changelog
+* Wed Apr 14 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.3-3
+- CVE-2021-3482: Fix heap-based buffer overflow in Jp2Image::readMetadata()
+  Resolves: bz#1947160
+
 * Wed Oct 7 2020 Jan Grulich <jgrulich@redhat.com> - 0.27.3-2
 - Avoid duplicating Changelog file
   Resolves: bz#1880984
