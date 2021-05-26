@@ -2,7 +2,7 @@
 Summary: Exif and Iptc metadata manipulation library
 Name:    exiv2
 Version: 0.27.3
-Release: 5%{?dist}
+Release: 6%{?dist}
 
 License: GPLv2+
 URL:     http://www.exiv2.org/
@@ -16,6 +16,8 @@ Patch51: exiv2-CVE-2021-29458.patch
 Patch52: exiv2-CVE-2021-29457.patch
 Patch53: exiv2-CVE-2021-29470.patch
 Patch54: exiv2-CVE-2021-29473.patch
+Patch55: exiv2-CVE-2021-29623.patch
+Patch56: exiv2-CVE-2021-32617.patch
 
 ## upstreamable patches
 # don't unconditionally use -fcf-protection flag, not supported on all archs
@@ -130,6 +132,13 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 
 
 %changelog
+* Tue May 25 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.3-6
+- CVE-2021-29623 exiv2: a read of uninitialized memory may lead to information leak
+  Resolves: bz#1964182
+
+- CVE-2021-32617 exiv2: DoS due to quadratic complexity in ProcessUTF8Portion
+  Resolves: bz#1964188
+
 * Thu Apr 29 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.3-5
 - CVE-2021-29473 exiv2: out-of-bounds read in Exiv2::Jp2Image::doWriteMetadata
   Resolves: bz#1954065
