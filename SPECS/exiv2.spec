@@ -1,36 +1,25 @@
 
 Summary: Exif and Iptc metadata manipulation library
 Name:    exiv2
-Version: 0.27.3
-Release: 6%{?dist}
+Version: 0.27.4
+%global internal_ver %{version}
+Release: 2%{?dist}
 
 License: GPLv2+
 URL:     http://www.exiv2.org/
-Source0: https://github.com/Exiv2/%{name}/archive/exiv2-%{version}.tar.gz
+Source0: http://exiv2.org/builds/%{name}-%{version}-Source.tar.gz
 
 ## upstream patches (lookaside cache)
 
 # Security fixes
-Patch50: exiv2-CVE-2021-3482.patch
-Patch51: exiv2-CVE-2021-29458.patch
-Patch52: exiv2-CVE-2021-29457.patch
-Patch53: exiv2-CVE-2021-29470.patch
-Patch54: exiv2-CVE-2021-29473.patch
-Patch55: exiv2-CVE-2021-29623.patch
-Patch56: exiv2-CVE-2021-32617.patch
 
 ## upstreamable patches
-# don't unconditionally use -fcf-protection flag, not supported on all archs
-# fedora already includes this on archs that do support it
-Patch100: exiv2-0.27.3-fcf-protection.patch
-
 
 BuildRequires: cmake
 BuildRequires: expat-devel
+BuildRequires: gcc-c++
 BuildRequires: gettext
 BuildRequires: pkgconfig
-BuildRequires: pkgconfig(libcurl)
-BuildRequires: pkgconfig(libssh)
 BuildRequires: zlib-devel
 # docs
 BuildRequires: doxygen graphviz libxslt
@@ -76,7 +65,7 @@ BuildArch: noarch
 
 
 %prep
-%autosetup -n %{name}-%{version} -p1
+%autosetup -n %{name}-%{version}-Source -p1
 
 
 %build
@@ -94,13 +83,10 @@ make install/fast DESTDIR=%{buildroot}
 
 %find_lang exiv2 --with-man
 
-## unpackaged files
-rm -fv %{buildroot}%{_libdir}/libexiv2.la
-#rm -fv %{buildroot}%{_libdir}/pkgconfig/exiv2.lsm
 
 %check
 export PKG_CONFIG_PATH="%{buildroot}%{_libdir}/pkgconfig${PKG_CONFIG_PATH:+:}${PKG_CONFIG_PATH}"
-test "$(pkg-config --modversion exiv2)" = "0.27.3"
+test "$(pkg-config --modversion exiv2)" = "%{internal_ver}"
 test "$(pkg-config --variable=libdir exiv2)" = "%{_libdir}"
 test -x %{buildroot}%{_libdir}/libexiv2.so
 
@@ -117,13 +103,14 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 
 %files libs
 %{_libdir}/libexiv2.so.27*
-%{_libdir}/libexiv2.so.0.27.3
+%{_libdir}/libexiv2.so.%{internal_ver}
 
 %files devel
 %{_includedir}/exiv2/
 %{_libdir}/libexiv2.so
 %{_libdir}/pkgconfig/exiv2.pc
 %{_libdir}/cmake/exiv2/
+# todo: -static subpkg?  -- rex
 %{_libdir}/libexiv2-xmp.a
 
 %files doc
@@ -132,6 +119,14 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 
 
 %changelog
+* Thu Aug 05 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.4-2
+- Do not duplicate changelog file
+  Resolves: bz#1989860
+
+* Wed Aug 04 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.4-1
+- 0.27.4
+  Resolves: bz#1989860
+
 * Tue May 25 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.3-6
 - CVE-2021-29623 exiv2: a read of uninitialized memory may lead to information leak
   Resolves: bz#1964182
