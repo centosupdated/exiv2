@@ -2,7 +2,7 @@
 Summary: Exif and Iptc metadata manipulation library
 Name:    exiv2
 Version: 0.27.0
-Release: 3%{?dist}
+Release: 4%{?dist}
 
 License: GPLv2+
 URL:     http://www.exiv2.org/
@@ -21,6 +21,7 @@ Patch69: 0069-xmpsdk-Fix-compile-warnings-in-ExpatAdapter.cpp.patch
 Patch79: 0079-Fixes-in-.pc-file-for-being-compatible-with-more-dis.patch
 
 Patch100: exiv2-validation-of-size-and-offset-to-avoid-crash.patch
+Patch101: exiv2-CVE-2021-31291.patch
 
 %if 0%{?rhel} == 7
 BuildRequires: llvm-toolset-7-cmake
@@ -133,6 +134,10 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 
 
 %changelog
+* Thu Aug 05 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.0-4
+- Fix heap-based buffer overflow vulnerability in jp2image.cpp that may lead to DoS
+  Resolves: bz#1990352
+
 * Tue Feb 18 2020 Jan Grulich <jgrulich@redhat.com> - 0.27.0-3
 - Validate relationship of the total size to the offset to avoid crash
   Resolves: bz#1775695
