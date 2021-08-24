@@ -3,13 +3,15 @@ Summary: Exif and Iptc metadata manipulation library
 Name:    exiv2
 Version: 0.27.4
 %global internal_ver %{version}
-Release: 2%{?dist}
+Release: 4%{?dist}
 
 License: GPLv2+
 URL:     http://www.exiv2.org/
 Source0: http://exiv2.org/builds/%{name}-%{version}-Source.tar.gz
 
 ## upstream patches (lookaside cache)
+Patch1: exiv2-CVE-2021-37618.patch
+Patch2: exiv2-CVE-2021-37619.patch
 
 # Security fixes
 
@@ -119,6 +121,17 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 
 
 %changelog
+* Wed Aug 18 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.4-4
+- Fix test for CVE-2021-29470
+  Resolves: bz#1993245
+
+* Wed Aug 18 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.4-3
+- Fix out-of-bounds read in Exiv2::Jp2Image::printStructure
+  Resolves: bz#1993282
+
+- Fix out-of-bounds read in Exiv2::Jp2Image::encodeJp2Header
+  Resolves: bz#1993245
+
 * Thu Aug 05 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.4-2
 - Do not duplicate changelog file
   Resolves: bz#1989860
