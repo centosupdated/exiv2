@@ -3,11 +3,15 @@ Summary: Exif and Iptc metadata manipulation library
 Name:    exiv2
 Version: 0.27.4
 %global internal_ver %{version}
-Release: 4%{?dist}
+Release: 5%{?dist}
 
 License: GPLv2+
 URL:     http://www.exiv2.org/
 Source0: http://exiv2.org/builds/%{name}-%{version}-Source.tar.gz
+
+# POC files for upstream issues
+Source1: issue_ghsa_mxw9_qx4c_6m8v_poc.jp2
+Source2: issue_ghsa_583f_w9pm_99r2_poc.jp2
 
 ## upstream patches (lookaside cache)
 Patch1: exiv2-CVE-2021-37618.patch
@@ -69,6 +73,8 @@ BuildArch: noarch
 %prep
 %autosetup -n %{name}-%{version}-Source -p1
 
+cp %{SOURCE1} test/data/issue_ghsa_mxw9_qx4c_6m8v_poc.jp2
+cp %{SOURCE2} test/data/issue_ghsa_583f_w9pm_99r2_poc.jp2
 
 %build
 %{cmake} . \
@@ -121,6 +127,11 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 
 
 %changelog
+* Tue Aug 24 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.4-5
+- Include missing tests for CVEs
+  Resolves: bz#1993282
+  Resolves: bz#1993245
+
 * Wed Aug 18 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.4-4
 - Fix test for CVE-2021-29470
   Resolves: bz#1993245
