@@ -1,27 +1,31 @@
 
 Summary: Exif and Iptc metadata manipulation library
 Name:    exiv2
-Version: 0.27.3
-Release: 2%{?dist}
+Version: 0.27.4
+%global internal_ver %{version}
+Release: 5%{?dist}
 
 License: GPLv2+
 URL:     http://www.exiv2.org/
-Source0: https://github.com/Exiv2/%{name}/archive/exiv2-%{version}.tar.gz
+Source0: http://exiv2.org/builds/%{name}-%{version}-Source.tar.gz
+
+# POC files for upstream issues
+Source1: issue_ghsa_mxw9_qx4c_6m8v_poc.jp2
+Source2: issue_ghsa_583f_w9pm_99r2_poc.jp2
 
 ## upstream patches (lookaside cache)
+Patch1: exiv2-CVE-2021-37618.patch
+Patch2: exiv2-CVE-2021-37619.patch
+
+# Security fixes
 
 ## upstreamable patches
-# don't unconditionally use -fcf-protection flag, not supported on all archs
-# fedora already includes this on archs that do support it
-Patch100: exiv2-0.27.3-fcf-protection.patch
-
 
 BuildRequires: cmake
 BuildRequires: expat-devel
+BuildRequires: gcc-c++
 BuildRequires: gettext
 BuildRequires: pkgconfig
-BuildRequires: pkgconfig(libcurl)
-BuildRequires: pkgconfig(libssh)
 BuildRequires: zlib-devel
 # docs
 BuildRequires: doxygen graphviz libxslt
@@ -67,8 +71,10 @@ BuildArch: noarch
 
 
 %prep
-%autosetup -n %{name}-%{version} -p1
+%autosetup -n %{name}-%{version}-Source -p1
 
+cp %{SOURCE1} test/data/issue_ghsa_mxw9_qx4c_6m8v_poc.jp2
+cp %{SOURCE2} test/data/issue_ghsa_583f_w9pm_99r2_poc.jp2
 
 %build
 %{cmake} . \
@@ -85,13 +91,10 @@ make install/fast DESTDIR=%{buildroot}
 
 %find_lang exiv2 --with-man
 
-## unpackaged files
-rm -fv %{buildroot}%{_libdir}/libexiv2.la
-#rm -fv %{buildroot}%{_libdir}/pkgconfig/exiv2.lsm
 
 %check
 export PKG_CONFIG_PATH="%{buildroot}%{_libdir}/pkgconfig${PKG_CONFIG_PATH:+:}${PKG_CONFIG_PATH}"
-test "$(pkg-config --modversion exiv2)" = "0.27.3"
+test "$(pkg-config --modversion exiv2)" = "%{internal_ver}"
 test "$(pkg-config --variable=libdir exiv2)" = "%{_libdir}"
 test -x %{buildroot}%{_libdir}/libexiv2.so
 
@@ -108,13 +111,14 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 
 %files libs
 %{_libdir}/libexiv2.so.27*
-%{_libdir}/libexiv2.so.0.27.3
+%{_libdir}/libexiv2.so.%{internal_ver}
 
 %files devel
 %{_includedir}/exiv2/
 %{_libdir}/libexiv2.so
 %{_libdir}/pkgconfig/exiv2.pc
 %{_libdir}/cmake/exiv2/
+# todo: -static subpkg?  -- rex
 %{_libdir}/libexiv2-xmp.a
 
 %files doc
@@ -123,6 +127,55 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 
 
 %changelog
+* Tue Aug 24 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.4-5
+- Include missing tests for CVEs
+  Resolves: bz#1993282
+  Resolves: bz#1993245
+
+* Wed Aug 18 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.4-4
+- Fix test for CVE-2021-29470
+  Resolves: bz#1993245
+
+* Wed Aug 18 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.4-3
+- Fix out-of-bounds read in Exiv2::Jp2Image::printStructure
+  Resolves: bz#1993282
+
+- Fix out-of-bounds read in Exiv2::Jp2Image::encodeJp2Header
+  Resolves: bz#1993245
+
+* Thu Aug 05 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.4-2
+- Do not duplicate changelog file
+  Resolves: bz#1989860
+
+* Wed Aug 04 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.4-1
+- 0.27.4
+  Resolves: bz#1989860
+
+* Tue May 25 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.3-6
+- CVE-2021-29623 exiv2: a read of uninitialized memory may lead to information leak
+  Resolves: bz#1964182
+
+- CVE-2021-32617 exiv2: DoS due to quadratic complexity in ProcessUTF8Portion
+  Resolves: bz#1964188
+
+* Thu Apr 29 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.3-5
+- CVE-2021-29473 exiv2: out-of-bounds read in Exiv2::Jp2Image::doWriteMetadata
+  Resolves: bz#1954065
+
+- CVE-2021-29470 exiv2: out-of-bounds read in Exiv2::Jp2Image::encodeJp2Header
+  Resolves: bz#1955014
+
+* Wed Apr 28 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.3-4
+- CVE-2021-29458 exiv2: out-of-bounds read in Exiv2::Internal::CrwMap::encode
+  Resolves: bz#1953758
+
+- CVE-2021-29457 exiv2: heap-based buffer overflow in Exiv2::Jp2Image::doWriteMetadata
+  Resolves: bz#1953772
+
+* Wed Apr 14 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.3-3
+- CVE-2021-3482: Fix heap-based buffer overflow in Jp2Image::readMetadata()
+  Resolves: bz#1947160
+
 * Wed Oct 7 2020 Jan Grulich <jgrulich@redhat.com> - 0.27.3-2
 - Avoid duplicating Changelog file
   Resolves: bz#1880984
