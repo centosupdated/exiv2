@@ -1,25 +1,20 @@
 
 Summary: Exif and Iptc metadata manipulation library
 Name:    exiv2
-Version: 0.27.4
+Version: 0.27.5
 %global internal_ver %{version}
-Release: 5%{?dist}
+Release: 2%{?dist}
 
 License: GPLv2+
 URL:     http://www.exiv2.org/
 Source0: http://exiv2.org/builds/%{name}-%{version}-Source.tar.gz
 
-# POC files for upstream issues
-Source1: issue_ghsa_mxw9_qx4c_6m8v_poc.jp2
-Source2: issue_ghsa_583f_w9pm_99r2_poc.jp2
-
 ## upstream patches (lookaside cache)
-Patch1: exiv2-CVE-2021-37618.patch
-Patch2: exiv2-CVE-2021-37619.patch
 
 # Security fixes
 
 ## upstreamable patches
+Patch0: exiv2-no-rpath.patch
 
 BuildRequires: cmake
 BuildRequires: expat-devel
@@ -73,9 +68,6 @@ BuildArch: noarch
 %prep
 %autosetup -n %{name}-%{version}-Source -p1
 
-cp %{SOURCE1} test/data/issue_ghsa_mxw9_qx4c_6m8v_poc.jp2
-cp %{SOURCE2} test/data/issue_ghsa_583f_w9pm_99r2_poc.jp2
-
 %build
 %{cmake} . \
   -DCMAKE_INSTALL_DOCDIR="%{_pkgdocdir}" \
@@ -127,6 +119,17 @@ test -x %{buildroot}%{_libdir}/libexiv2.so
 
 
 %changelog
+* Mon Nov 15 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.5-2
+- Remove RPATH
+  Resolves: bz#2018422
+
+* Fri Nov 12 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.5-1
+- Exiv2 0.27.5
+  Resolves: bz#2018422
+
+  Fix stack exhaustion issue in the printIFDStructure function leading to DoS
+  Resolves: bz#2003673
+
 * Tue Aug 24 2021 Jan Grulich <jgrulich@redhat.com> - 0.27.4-5
 - Include missing tests for CVEs
   Resolves: bz#1993282
